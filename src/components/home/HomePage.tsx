@@ -84,7 +84,7 @@ const HomePage = ({ posts, page }: HomePageProps) => {
         title={page > 1 ? `第 ${page} 頁｜${SITE_NAME}` : SITE_NAME}
         shareTitle={SITE_NAME}
         description={SITE_DESCRIPTION}
-        image={croppedPhoto(HERO.photo, 1200, 630)}
+        image={croppedPhoto(HERO.photo, 1200, 630, "jpg")}
         path={paginationPath(page)}
       />
 

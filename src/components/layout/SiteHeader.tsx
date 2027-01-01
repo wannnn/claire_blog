@@ -1,13 +1,14 @@
 import Link from "next/link";
-import { SITE_NAME } from "@root/constants/site";
+import { SITE_MARK, SITE_NAME } from "@root/constants/site";
 
 const SiteHeader = () => (
   <header className="pt-12 pb-9">
     <Link
       href="/"
-      className="font-serif font-semibold text-[21px] leading-normal tracking-[0.025em] hover:text-link transition-colors"
+      aria-label={SITE_NAME}
+      className="inline-block font-mark text-[34px] leading-none text-link hover:text-ink transition-colors"
     >
-      {SITE_NAME}
+      {SITE_MARK}
     </Link>
   </header>
 );

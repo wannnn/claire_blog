@@ -20,6 +20,8 @@
   /* Loaded in pages/_document.tsx. */
   --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
   --font-serif: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+  --font-mark: "Noto Sans Brahmi", sans-serif;
+  --font-name: "Cormorant Garamond", Georgia, serif;
 }
 
 body {

@@ -1,7 +1,7 @@
-import { HERO } from "@root/constants/site";
+import { HERO, SITE_NAME } from "@root/constants/site";
 import { croppedPhoto } from "@root/lib/cloudinary";
 
-/** One photo with one line on it, at the top of the first page. */
+/** One photo with the site name on it, at the top of the first page. */
 const Hero = () => (
   <section className="relative mb-12 sm:mb-20">
     {/* eslint-disable-next-line @next/next/no-img-element -- Cloudinary sizes it */}
@@ -14,9 +14,9 @@ const Hero = () => (
       className="block w-full h-[260px] sm:h-[440px] object-cover"
     />
     <div aria-hidden className="absolute inset-0 bg-veil/15" />
-    <p className="absolute inset-0 flex items-center justify-center px-8 sm:pb-48 text-center font-serif font-light text-xl sm:text-[26px] leading-[1.9] tracking-[0.18em] text-white">
-      {HERO.text}
-    </p>
+    <h1 className="absolute inset-0 flex items-center justify-center px-8 pb-10 sm:pb-64 text-center font-name italic font-medium text-[28px] sm:text-[36px] leading-tight tracking-[0.04em] text-white">
+      {SITE_NAME}
+    </h1>
   </section>
 );
 

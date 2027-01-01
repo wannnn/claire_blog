@@ -88,8 +88,7 @@ const HomePage = ({ posts, page }: HomePageProps) => {
         path={paginationPath(page)}
       />
 
-      <h1 className="sr-only">{SITE_NAME}</h1>
-      {page === 1 && <Hero />}
+      {page === 1 ? <Hero /> : <h1 className="sr-only">{SITE_NAME}</h1>}
 
       <div
         id={LIST_ID}

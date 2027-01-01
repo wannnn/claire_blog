@@ -13,7 +13,12 @@ export default function Document() {
         />
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500&family=Noto+Serif+TC:wght@300;400;600&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&family=Noto+Sans+TC:wght@400;500&family=Noto+Serif+TC:wght@300;400;600&display=swap"
+        />
+        {/* Only the flower in SITE_MARK, which many devices have no font for. */}
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Noto+Sans+Brahmi&text=%F0%91%81%8D&display=swap"
         />
         <link rel="icon" type="image/png" href="/favicon.png" />
       </Head>

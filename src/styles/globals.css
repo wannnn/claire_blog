@@ -8,8 +8,25 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+
+  /* Design C「晨霧」: the colours and shadows the site uses. */
+  --color-page: #f7f8f5;
+  --color-card: #fdfbf6;
+  --color-ink: #3a4244;
+  --color-muted: #626d6f;
+  --color-link: #4f6f73;
+  --color-hairline: #e2e6de;
+  --color-veil: #2b3638;
+
+  --shadow-card:
+    0 1px 2px rgb(58 66 68 / 0.05), 0 6px 22px rgb(58 66 68 / 0.08);
+  --shadow-card-hover:
+    0 2px 6px rgb(58 66 68 / 0.1), 0 12px 34px rgb(58 66 68 / 0.2);
+  --shadow-menu: 0 8px 30px rgb(58 66 68 / 0.14);
+
+  /* Loaded in pages/_document.tsx. */
+  --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --font-serif: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
 }
 
 @media (prefers-color-scheme: dark) {

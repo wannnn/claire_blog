@@ -1,15 +1,8 @@
-import type { InferGetStaticPropsType } from "next";
-import HomePage from "@root/components/HomePage";
+import HomePage from "@root/components/home/HomePage";
 import { getAllPosts } from "@root/lib/posts";
 
 export function getStaticProps() {
-  return { props: { posts: getAllPosts() } };
+  return { props: { posts: getAllPosts(), page: 1 } };
 }
 
-const BlogPage = ({
-  posts,
-}: InferGetStaticPropsType<typeof getStaticProps>) => {
-  return <HomePage posts={posts} />;
-};
-
-export default BlogPage;
+export default HomePage;

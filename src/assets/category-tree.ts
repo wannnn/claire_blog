@@ -64,7 +64,7 @@ export function buildCategoryTree(posts: PostMetadata[]): CategoryTreeNode[] {
 
       const countryNodes: CategoryTreeNode[] = [...countrySlugs]
         .sort((a, b) =>
-          formatCountryLabel(a).localeCompare(formatCountryLabel(b), "en")
+          COUNTRY_META[a].label.localeCompare(COUNTRY_META[b].label, "en")
         )
         .map((slug) => ({
           kind: "country" as const,
@@ -103,40 +103,36 @@ export type CategoryFilter = {
   countrySlug?: string;
 };
 
+type QueryValue = string | string[] | undefined;
+
+const firstValue = (value: QueryValue) =>
+  Array.isArray(value) ? value[0] : value;
+
+/** Reads the category from the URL. Anything it doesn't know is left out. */
 export function categoryFilterFromQuery(query: {
-  type?: string | string[];
-  continent?: string | string[];
-  country?: string | string[];
+  type?: QueryValue;
+  continent?: QueryValue;
+  country?: QueryValue;
 }): CategoryFilter | null {
-  const type = Array.isArray(query.type) ? query.type[0] : query.type;
-  if (type !== "deep-observation" && type !== "travel-diary") {
-    return null;
+  const type = firstValue(query.type);
+  const continent = firstValue(query.continent);
+  const country = firstValue(query.country);
+
+  if (!type || !Object.hasOwn(POST_TYPE_LABELS, type)) return null;
+  const postType = type as PostType;
+
+  // A country settles the continent, whatever the URL says.
+  if (country && Object.hasOwn(COUNTRY_META, country)) {
+    return {
+      postType,
+      continent: COUNTRY_META[country].continent,
+      countrySlug: country,
+    };
   }
-
-  const continentRaw = Array.isArray(query.continent)
-    ? query.continent[0]
-    : query.continent;
-  const countryRaw = Array.isArray(query.country)
-    ? query.country[0]
-    : query.country;
-
-  const filter: CategoryFilter = { postType: type };
-
-  if (
-    continentRaw &&
-    continentRaw in CONTINENT_LABELS &&
-    typeof continentRaw === "string"
-  ) {
-    filter.continent = continentRaw as ContinentId;
+  if (continent && Object.hasOwn(CONTINENT_LABELS, continent)) {
+    return { postType, continent: continent as ContinentId };
   }
-
-  if (countryRaw && typeof countryRaw === "string" && COUNTRY_META[countryRaw]) {
-    filter.countrySlug = countryRaw;
-    const meta = COUNTRY_META[countryRaw];
-    filter.continent = meta.continent;
-  }
-
-  return filter;
+  return { postType };
 }
 
 export function categoryFilterToQuery(
@@ -149,28 +145,36 @@ export function categoryFilterToQuery(
   return query;
 }
 
+/** The filter a category stands for. */
+export function nodeToFilter(node: CategoryTreeNode): CategoryFilter {
+  return {
+    postType: node.postType,
+    ...(node.kind !== "post-type" && { continent: node.continent }),
+    ...(node.kind === "country" && { countrySlug: node.countrySlug }),
+  };
+}
+
 export function nodeMatchesFilter(
   node: CategoryTreeNode,
   filter: CategoryFilter | null
 ): boolean {
   if (!filter) return false;
-  if (node.kind === "post-type") {
-    return (
-      filter.postType === node.postType &&
-      !filter.continent &&
-      !filter.countrySlug
-    );
-  }
-  if (node.kind === "continent") {
-    return (
-      filter.postType === node.postType &&
-      filter.continent === node.continent &&
-      !filter.countrySlug
-    );
-  }
+  const own = nodeToFilter(node);
   return (
-    filter.postType === node.postType &&
-    filter.continent === node.continent &&
-    filter.countrySlug === node.countrySlug
+    own.postType === filter.postType &&
+    own.continent === filter.continent &&
+    own.countrySlug === filter.countrySlug
+  );
+}
+
+/** Whether the selected category is somewhere under this one. */
+export function nodeContainsFilter(
+  node: CategoryTreeNode,
+  filter: CategoryFilter | null
+): boolean {
+  if (node.kind === "country") return false;
+  return node.children.some(
+    (child) =>
+      nodeMatchesFilter(child, filter) || nodeContainsFilter(child, filter)
   );
 }

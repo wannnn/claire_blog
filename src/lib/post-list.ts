@@ -2,12 +2,11 @@ import { PostMetadata } from "@root/types/post";
 import { CategoryFilter } from "@root/assets/category-tree";
 import { getContinentForCountry } from "@root/assets/country-meta";
 
-export type SortMode = "recent" | "newest" | "oldest";
+export type SortMode = "newest" | "oldest";
 
 export const SORT_OPTIONS: { value: SortMode; label: string }[] = [
-  { value: "recent", label: "Recent Posts" },
-  { value: "newest", label: "Date (newest first)" },
-  { value: "oldest", label: "Date (oldest first)" },
+  { value: "newest", label: "由新到舊" },
+  { value: "oldest", label: "由舊到新" },
 ];
 
 export function filterPosts(
@@ -16,34 +15,23 @@ export function filterPosts(
 ): PostMetadata[] {
   if (!filter) return posts;
 
-  return posts.filter((post) => {
-    if (post.postType !== filter.postType) return false;
-
-    const continent = getContinentForCountry(post.country);
-    if (filter.countrySlug) {
-      return post.country === filter.countrySlug;
-    }
-    if (filter.continent) {
-      return continent === filter.continent;
-    }
-    return true;
-  });
+  return posts.filter(
+    (post) =>
+      post.postType === filter.postType &&
+      (!filter.continent ||
+        getContinentForCountry(post.country) === filter.continent) &&
+      (!filter.countrySlug || post.country === filter.countrySlug)
+  );
 }
 
+/** Expects posts newest first, as getAllPosts() returns them. */
 export function sortPosts(
   posts: PostMetadata[],
   sort: SortMode
 ): PostMetadata[] {
-  if (sort === "recent") return posts; // getAllPosts() order
-
-  const sorted = [...posts].sort(
-    (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
-  );
-  return sort === "newest" ? sorted.reverse() : sorted;
+  return sort === "oldest" ? [...posts].reverse() : posts;
 }
 
 export function parseSortMode(value: string | string[] | undefined): SortMode {
-  const raw = Array.isArray(value) ? value[0] : value;
-  if (raw === "newest" || raw === "oldest") return raw;
-  return "recent";
+  return value === "oldest" ? "oldest" : "newest";
 }

@@ -55,10 +55,6 @@ export function formatCountryLabel(countrySlug: string): string {
   return `${meta.flag} ${meta.label}`;
 }
 
-export function getCountryMeta(countrySlug: string): CountryMeta | undefined {
-  return COUNTRY_META[countrySlug];
-}
-
 export function getContinentForCountry(countrySlug: string): ContinentId | undefined {
   return COUNTRY_META[countrySlug]?.continent;
 }

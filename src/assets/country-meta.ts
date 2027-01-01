@@ -39,6 +39,7 @@ export const COUNTRY_META: Record<string, CountryMeta> = {
   philippines: { label: "Philippines", flag: "🇵🇭", continent: "asia" },
   thailand: { label: "Thailand", flag: "🇹🇭", continent: "asia" },
   malaysia: { label: "Malaysia", flag: "🇲🇾", continent: "asia" },
+  indonesia: { label: "Indonesia", flag: "🇮🇩", continent: "asia" },
   italy: { label: "Italy", flag: "🇮🇹", continent: "europe" },
   belgium: { label: "Belgium", flag: "🇧🇪", continent: "europe" },
   switzerland: { label: "Switzerland", flag: "🇨🇭", continent: "europe" },

@@ -13,6 +13,15 @@ export interface PostMetadata {
 }
 
 export const metadata: PostMetadata[] = [
+  {
+    id: "ciao-indonesia-bali-sidemen-1",
+    title: "🐔哥",
+    description: "在峇里島賽德曼度過一週，住在山林環繞的傳統小屋裡，旅行與工作同時進行。每天在植物氣味與自然聲音中開始工作，中午沿著石板路出門覓食，再回到房間繼續上班。這段時間的記憶由許多細小片段組成，日常與旅行的界線逐漸變得模糊。生活被雞從清晨到日落的鳴叫、民宿闆娘的早餐，以及村落裡緩慢流動的節奏填滿。",
+    thumbnailUrl: `${CLOUDINARY_BASE}/v1780239123/IMG_1704_dv6ij9.jpg`,
+    createdAt: "2026-05-31",
+    postType: "deep-observation",
+    country: "indonesia",
+  },
   // {
   //   id: "ciao-muharraq",
   //   title: "巴林 - 穆哈拉格",

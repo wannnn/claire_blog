@@ -11,7 +11,6 @@
   },
   "dependencies": {
     "next": "15.3.1",
-    "next-cloudinary": "^6.16.0",
     "next-mdx-remote-client": "3.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

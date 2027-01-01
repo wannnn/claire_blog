@@ -11,3 +11,12 @@ export interface PostMetadata {
   /** URL path segment (country folder), e.g. `thailand` → `/thailand/ciao-...` */
   country: string;
 }
+
+/** Enough of an article to link to it. */
+export type PostLink = Pick<PostMetadata, "id" | "title" | "country">;
+
+/** null where the list ends, and for articles that aren't on it. */
+export interface PostNeighbours {
+  older: PostLink | null;
+  newer: PostLink | null;
+}

@@ -3,10 +3,11 @@ import { MDXClient } from "next-mdx-remote-client/csr";
 import { serialize } from "next-mdx-remote-client/serialize";
 import remarkBreaks from "remark-breaks";
 import remarkGfm from "remark-gfm";
-import type { PostMetadata } from "@root/types/post";
+import type { PostMetadata, PostNeighbours } from "@root/types/post";
 import { mdxComponents } from "@root/components/post/mdx-components";
 import PostLayout from "@root/components/post/PostLayout";
 import {
+  getNeighbours,
   getPostMetadata,
   getPostPaths,
   getPostSource,
@@ -15,6 +16,7 @@ import remarkPostLayout from "@root/lib/remark-post-layout";
 
 interface PostPageProps {
   post: PostMetadata;
+  neighbours: PostNeighbours;
   compiledSource: string;
 }
 
@@ -49,13 +51,14 @@ export const getStaticProps: GetStaticProps<
   return {
     props: {
       post: getPostMetadata(country, slug),
+      neighbours: getNeighbours(country, slug),
       compiledSource: result.compiledSource,
     },
   };
 };
 
-const PostPage = ({ post, compiledSource }: PostPageProps) => (
-  <PostLayout post={post}>
+const PostPage = ({ post, neighbours, compiledSource }: PostPageProps) => (
+  <PostLayout post={post} neighbours={neighbours}>
     <MDXClient compiledSource={compiledSource} components={mdxComponents} />
   </PostLayout>
 );

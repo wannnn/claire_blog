@@ -1,5 +1,4 @@
 import { useEffect, useMemo } from "react";
-import Head from "next/head";
 import { useRouter } from "next/router";
 import {
   categoryFilterFromQuery,
@@ -11,14 +10,11 @@ import Hero from "@root/components/home/Hero";
 import Pagination from "@root/components/home/Pagination";
 import PostCard from "@root/components/home/PostCard";
 import PostSortDropdown from "@root/components/home/PostSortDropdown";
+import PageHead from "@root/components/layout/PageHead";
 import SiteLayout from "@root/components/layout/SiteLayout";
-import {
-  HERO,
-  SITE_DESCRIPTION,
-  SITE_NAME,
-  SITE_URL,
-} from "@root/constants/site";
+import { HERO, SITE_DESCRIPTION, SITE_NAME } from "@root/constants/site";
 import { croppedPhoto } from "@root/lib/cloudinary";
+import { useRememberList } from "@root/lib/last-list";
 import { ITEMS_PER_PAGE, paginationPath } from "@root/lib/pagination";
 import {
   filterPosts,
@@ -48,6 +44,7 @@ function listHref(page: number, sort: SortMode, filter: CategoryFilter | null) {
 
 const HomePage = ({ posts, page }: HomePageProps) => {
   const router = useRouter();
+  useRememberList();
   const sort = parseSortMode(router.query.sort);
   const filter = useMemo(
     () => categoryFilterFromQuery(router.query),
@@ -80,26 +77,16 @@ const HomePage = ({ posts, page }: HomePageProps) => {
     document.getElementById(LIST_ID)?.scrollIntoView();
   };
 
-  const title = page > 1 ? `第 ${page} 頁｜${SITE_NAME}` : SITE_NAME;
-  const url = `${SITE_URL}${paginationPath(page)}`;
-
   return (
-    <SiteLayout>
-      <Head>
-        <title>{title}</title>
-        <meta name="description" content={SITE_DESCRIPTION} />
-        <link rel="canonical" href={url} />
-        <meta property="og:type" content="website" />
-        <meta property="og:site_name" content={SITE_NAME} />
-        <meta property="og:title" content={SITE_NAME} />
-        <meta property="og:description" content={SITE_DESCRIPTION} />
-        <meta
-          property="og:image"
-          content={croppedPhoto(HERO.photo, 1200, 630)}
-        />
-        <meta property="og:url" content={url} />
-        <meta name="twitter:card" content="summary_large_image" />
-      </Head>
+    <SiteLayout width="list">
+      <PageHead
+        type="website"
+        title={page > 1 ? `第 ${page} 頁｜${SITE_NAME}` : SITE_NAME}
+        shareTitle={SITE_NAME}
+        description={SITE_DESCRIPTION}
+        image={croppedPhoto(HERO.photo, 1200, 630)}
+        path={paginationPath(page)}
+      />
 
       <h1 className="sr-only">{SITE_NAME}</h1>
       {page === 1 && <Hero />}

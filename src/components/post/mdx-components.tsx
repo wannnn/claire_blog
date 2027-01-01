@@ -1,18 +1,11 @@
-import type { ComponentProps } from "react";
 import type { MDXComponents } from "next-mdx-remote-client/csr";
-import ImageCarousel from "@root/components/typography/ImageCarousel";
-import ImageGallery from "@root/components/typography/ImageGallery";
-import ImageTextRow from "@root/components/typography/ImageTextRow";
-import MyDate from "@root/components/typography/MyDate";
-import MyImage from "@root/components/typography/MyImage";
-import Paragraph from "@root/components/typography/Paragraph";
-import Preface from "@root/components/typography/Preface";
-import Section from "@root/components/typography/Section";
-import SubTitle from "@root/components/typography/SubTitle";
-import Title from "@root/components/typography/Title";
-import Video from "@root/components/typography/Video";
-import VideoGrid from "@root/components/typography/VideoGrid";
-import VideoTextRow from "@root/components/typography/VideoTextRow";
+import ImageCarousel from "@root/components/post/ImageCarousel";
+import ImageGallery from "@root/components/post/ImageGallery";
+import MediaTextRow from "@root/components/post/MediaTextRow";
+import Photo from "@root/components/post/Photo";
+import Section from "@root/components/post/Section";
+import Video from "@root/components/post/Video";
+import VideoGrid from "@root/components/post/VideoGrid";
 import {
   CLOUDINARY_BASE,
   CLOUDINARY_VIDEO_BASE,
@@ -41,24 +34,39 @@ const videos = (items: string) =>
 export const mdxComponents: MDXComponents = {
   // Added around each part of the article by remark-post-layout.
   Section,
-  // text
-  p: ({ children }) => <Paragraph>{children}</Paragraph>,
-  Paragraph,
+  // Text with a list inside, which a <p> can't hold.
+  Paragraph: ({ children }) => <div>{children}</div>,
   // > quote
-  blockquote: ({ children }) => <Preface>{children}</Preface>,
+  blockquote: ({ children }) => (
+    <blockquote className="my-10 border-l border-mist pl-7 py-1 font-serif text-base leading-[2.1] tracking-[0.04em] text-link">
+      {children}
+    </blockquote>
+  ),
   // # title of a new part
-  h1: ({ children }) => <Title title={children} />,
-  // ## heading
-  h2: ({ children }) => <SubTitle title={children} />,
+  h1: ({ children }) => (
+    <h2 className="font-serif font-semibold text-2xl sm:text-[28px] leading-[1.6] tracking-normal">
+      {children}
+    </h2>
+  ),
+  // ## heading (a date right under it sits closer)
+  h2: ({ children }) => (
+    <h2 className="has-[+h3]:mb-2 font-serif font-semibold text-xl sm:text-[22px] leading-[1.6] tracking-normal">
+      {children}
+    </h2>
+  ),
   // ### date
-  h3: ({ children }) => <MyDate date={children} />,
+  h3: ({ children }) => (
+    <h3 className="text-[13px] leading-[1.6] tracking-[0.12em] text-muted">
+      {children}
+    </h3>
+  ),
   // [text](link)
   a: ({ href, children }) => (
     <a
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="text-blue-600 hover:underline"
+      className="text-link underline decoration-mist decoration-1 underline-offset-[7px] wrap-anywhere hover:decoration-link transition-colors"
     >
       {children}
     </a>
@@ -66,24 +74,33 @@ export const mdxComponents: MDXComponents = {
   // | table |  (a row starting with **bold** is a group heading)
   table: ({ children }) => (
     <div className="overflow-x-auto">
-      <table className="min-w-full border border-gray-300">{children}</table>
+      <table className="w-full border-b border-hairline text-[15px] leading-[1.9]">
+        {children}
+      </table>
     </div>
   ),
-  tr: ({ children }) => <tr className="[thead_&]:bg-gray-100">{children}</tr>,
+  tr: ({ children }) => (
+    <tr className="border-t border-hairline [thead_&]:border-t-0 has-[strong]:border-t-0">
+      {children}
+    </tr>
+  ),
   th: ({ children }) => (
-    <th className="border border-gray-300 px-4 py-2 text-left font-bold w-1/2 text-gray-800">
+    <th className="w-1/2 pb-3 pr-6 border-b border-mist text-left text-[13px] font-normal tracking-[0.08em] text-muted">
       {children}
     </th>
   ),
   td: ({ children }) => (
-    <td className="border border-gray-300 px-4 py-2 text-gray-800 has-[strong]:bg-teal-50">
+    <td className="py-3 pr-6 align-top has-[strong]:pt-7 has-[strong]:text-link [&_strong]:font-medium">
       {children}
     </td>
   ),
   // ![](photo)
-  img: ({ src }) => <MyImage image={{ url: photoUrl(String(src)) }} />,
-  ImageTextRow: ({ imageUrl, ...rest }: ComponentProps<typeof ImageTextRow>) => (
-    <ImageTextRow imageUrl={photoUrl(imageUrl)} {...rest} />
+  img: ({ src }) => <Photo url={photoUrl(String(src))} />,
+  ImageTextRow: ({ imageUrl, text }: { imageUrl: string; text: string }) => (
+    <MediaTextRow media={<Photo url={photoUrl(imageUrl)} />} text={text} />
+  ),
+  VideoTextRow: ({ videoSrc, text }: { videoSrc: string; text: string }) => (
+    <MediaTextRow media={<Video src={videoUrl(videoSrc)} />} text={text} />
   ),
   ImageGallery: ({ items, itemsPerRow }: GroupProps) => (
     <ImageGallery
@@ -94,11 +111,6 @@ export const mdxComponents: MDXComponents = {
   ImageCarousel: ({ items }: GroupProps) => (
     <ImageCarousel images={photos(items)} />
   ),
-  Video: ({ src }: ComponentProps<typeof Video>) => (
-    <Video src={videoUrl(src)} />
-  ),
+  Video: ({ src }: { src: string }) => <Video src={videoUrl(src)} />,
   VideoGrid: ({ items }: GroupProps) => <VideoGrid videos={videos(items)} />,
-  VideoTextRow: ({ videoSrc, ...rest }: ComponentProps<typeof VideoTextRow>) => (
-    <VideoTextRow videoSrc={videoUrl(videoSrc)} {...rest} />
-  ),
 };

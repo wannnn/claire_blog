@@ -1,43 +1,42 @@
 import type { ReactNode } from "react";
-import Head from "next/head";
-import type { PostMetadata } from "@root/types/post";
-import CreatedDate from "@root/components/typography/LastUpdate";
-import Title from "@root/components/typography/Title";
-import { SITE_NAME, SITE_URL } from "@root/constants/site";
+import PageHead from "@root/components/layout/PageHead";
+import SiteLayout from "@root/components/layout/SiteLayout";
+import BackLink from "@root/components/post/BackLink";
+import PostNav from "@root/components/post/PostNav";
+import PostDate from "@root/components/PostDate";
+import { SITE_NAME } from "@root/constants/site";
+import type { PostMetadata, PostNeighbours } from "@root/types/post";
 
 interface PostLayoutProps {
   post: PostMetadata;
+  neighbours: PostNeighbours;
   children: ReactNode;
 }
 
 /** The frame every article shares: page title, sharing details and layout. */
-const PostLayout = ({ post, children }: PostLayoutProps) => {
-  const url = `${SITE_URL}/${post.country}/${post.id}/`;
+const PostLayout = ({ post, neighbours, children }: PostLayoutProps) => (
+  <SiteLayout width="article">
+    <PageHead
+      type="article"
+      title={`${post.title}｜${SITE_NAME}`}
+      shareTitle={post.title}
+      description={post.description}
+      image={post.thumbnailUrl}
+      path={`/${post.country}/${post.id}/`}
+    />
 
-  return (
-    <>
-      <Head>
-        <title>{`${post.title}｜${SITE_NAME}`}</title>
-        <meta name="description" content={post.description} />
-        <link rel="canonical" href={url} />
-        <meta property="og:type" content="article" />
-        <meta property="og:site_name" content={SITE_NAME} />
-        <meta property="og:title" content={post.title} />
-        <meta property="og:description" content={post.description} />
-        <meta property="og:image" content={post.thumbnailUrl} />
-        <meta property="og:url" content={url} />
-        <meta name="twitter:card" content="summary_large_image" />
-      </Head>
-
-      <div className="min-h-screen bg-gray-50 py-10 px-2">
-        <div className="max-w-5xl mx-auto bg-white rounded-lg p-6">
-          <Title title={post.title} />
-          <CreatedDate date={post.createdAt} />
-          {children}
-        </div>
-      </div>
-    </>
-  );
-};
+    <BackLink />
+    <article>
+      <header className="mt-7 mb-10">
+        <h1 className="font-serif font-semibold text-[26px] sm:text-[32px] leading-[1.5]">
+          {post.title}
+        </h1>
+        <PostDate date={post.createdAt} className="mt-3 text-[13px]" />
+      </header>
+      {children}
+    </article>
+    <PostNav {...neighbours} />
+  </SiteLayout>
+);
 
 export default PostLayout;

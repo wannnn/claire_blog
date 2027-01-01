@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import PostDate from "@root/components/PostDate";
 import { croppedPhoto } from "@root/lib/cloudinary";
 import type { PostMetadata } from "@root/types/post";
 
@@ -17,12 +18,7 @@ const PostCard = ({ post }: { post: PostMetadata }) => (
       className="w-full aspect-[3/2] object-cover"
     />
     <div className="px-6 pt-5 pb-7">
-      <time
-        dateTime={post.createdAt}
-        className="block text-xs tracking-[0.12em] text-muted tabular-nums"
-      >
-        {post.createdAt.replaceAll("-", ".")}
-      </time>
+      <PostDate date={post.createdAt} className="text-xs" />
       <h2 className="mt-2 font-serif font-semibold text-lg leading-[1.55]">
         {post.title}
       </h2>

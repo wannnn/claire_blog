@@ -4,7 +4,12 @@ import { getFrontmatter } from "next-mdx-remote-client/utils";
 import { COUNTRY_META } from "@root/assets/country-meta";
 import { POST_TYPE_LABELS } from "@root/assets/category-tree";
 import { CLOUDINARY_BASE } from "@root/constants/cloudinary";
-import type { PostMetadata, PostType } from "@root/types/post";
+import type {
+  PostLink,
+  PostMetadata,
+  PostNeighbours,
+  PostType,
+} from "@root/types/post";
 
 // Build-time only: import this from getStaticProps / getStaticPaths.
 
@@ -95,4 +100,17 @@ export function getAllPosts(): PostMetadata[] {
       (a, b) =>
         b.createdAt.localeCompare(a.createdAt) || b.id.localeCompare(a.id)
     );
+}
+
+/** The listed articles on either side of this one. */
+export function getNeighbours(country: string, id: string): PostNeighbours {
+  const posts = getAllPosts();
+  const index = posts.findIndex(
+    (post) => post.country === country && post.id === id
+  );
+  const linkTo = (post: PostMetadata | undefined): PostLink | null =>
+    post ? { id: post.id, title: post.title, country: post.country } : null;
+
+  if (index === -1) return { older: null, newer: null };
+  return { older: linkTo(posts[index + 1]), newer: linkTo(posts[index - 1]) };
 }

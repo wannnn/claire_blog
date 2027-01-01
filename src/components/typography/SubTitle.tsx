@@ -1,4 +1,6 @@
-const SubTitle = ({ title }: { title: string }) => {
+import type { ReactNode } from "react";
+
+const SubTitle = ({ title }: { title: ReactNode }) => {
   return (
     <h2
       className="text-lg font-medium text-gray-900 mb-3 flex items-center"

@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo } from "react";
 import SimpleNavbar from "./Header";
 import BlogPost from "@root/components/Post";
-import { metadata } from "@root/assets/post-metadata";
+import type { PostMetadata } from "@root/assets/post-metadata";
 import { useRouter } from "next/router";
 import Link from "next/link";
 import PostSortDropdown from "@root/components/PostSortDropdown";
@@ -32,7 +32,7 @@ function buildListQuery(
   return query;
 }
 
-const HomePage = () => {
+const HomePage = ({ posts }: { posts: PostMetadata[] }) => {
   const router = useRouter();
   const page = getCurrentPage(router);
   const sort = parseSortMode(router.query.sort);
@@ -48,9 +48,9 @@ const HomePage = () => {
   );
 
   const filteredAndSorted = useMemo(() => {
-    const filtered = filterPosts(metadata, categoryFilter);
-    return sortPosts(filtered, sort, metadata);
-  }, [categoryFilter, sort]);
+    const filtered = filterPosts(posts, categoryFilter);
+    return sortPosts(filtered, sort, posts);
+  }, [posts, categoryFilter, sort]);
 
   const totalPages = Math.max(
     1,
@@ -123,7 +123,7 @@ const HomePage = () => {
 
             <aside className="lg:col-span-2 lg:row-start-2 mt-10 lg:mt-0 flex justify-start lg:pl-6">
               <CategoryTree
-                posts={metadata}
+                posts={posts}
                 filter={categoryFilter}
                 onFilterChange={(nextFilter) =>
                   navigateList({ filter: nextFilter, page: 1 })

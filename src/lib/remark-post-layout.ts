@@ -1,5 +1,5 @@
-import type { Root, RootContent } from "mdast";
-import type { MdxJsxFlowElement } from "mdast-util-mdx-jsx";
+import type { Nodes, Root, RootContent } from "mdast";
+import type { MdxJsxFlowElement, MdxJsxTextElement } from "mdast-util-mdx-jsx";
 
 /** Lifts a lone image, or the text of a quote, out of the <p> Markdown adds. */
 function unwrap(node: RootContent): RootContent {
@@ -23,13 +23,52 @@ function unwrap(node: RootContent): RootContent {
   return node;
 }
 
+const GROUPS = ["ImageGallery", "ImageCarousel", "VideoGrid"];
+
+/** Lists the photos (`![caption](src)`) and `<Video src />`s under a node. */
+function collectItems(node: Nodes): { src: string; caption?: string }[] {
+  if (node.type === "image") {
+    return [{ src: node.url, caption: node.alt || undefined }];
+  }
+  if (isJsx(node) && node.name === "Video") {
+    const src = node.attributes.find(
+      (attribute) =>
+        attribute.type === "mdxJsxAttribute" && attribute.name === "src"
+    );
+    return [{ src: String(src?.value) }];
+  }
+  return "children" in node
+    ? (node.children as Nodes[]).flatMap(collectItems)
+    : [];
+}
+
+function isJsx(node: Nodes): node is MdxJsxFlowElement | MdxJsxTextElement {
+  return node.type === "mdxJsxFlowElement" || node.type === "mdxJsxTextElement";
+}
+
+/** Hands the photos or videos written inside a group to it as one prop. */
+function packGroup(node: RootContent): RootContent {
+  if (!isJsx(node) || !GROUPS.includes(node.name ?? "")) return node;
+  const items = collectItems(node);
+  if (items.length === 0) {
+    throw new Error(`<${node.name}> 裡面沒有照片或影片`);
+  }
+  node.attributes.push({
+    type: "mdxJsxAttribute",
+    name: "items",
+    value: JSON.stringify(items),
+  });
+  node.children = [];
+  return node;
+}
+
 /** Groups an article into <Section>s, starting a new one at each `---`. */
 export default function remarkPostLayout() {
   return (tree: Root) => {
     const sections: RootContent[][] = [[]];
     for (const node of tree.children) {
       if (node.type === "thematicBreak") sections.push([]);
-      else sections[sections.length - 1].push(unwrap(node));
+      else sections[sections.length - 1].push(packGroup(unwrap(node)));
     }
 
     tree.children = sections

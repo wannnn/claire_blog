@@ -2,12 +2,13 @@ import type { GetStaticPaths, GetStaticProps } from "next";
 import { MDXClient } from "next-mdx-remote-client/csr";
 import { serialize } from "next-mdx-remote-client/serialize";
 import remarkBreaks from "remark-breaks";
-import type { PostMetadata } from "@root/assets/post-metadata";
+import remarkGfm from "remark-gfm";
+import type { PostMetadata } from "@root/types/post";
 import { mdxComponents } from "@root/components/post/mdx-components";
 import PostLayout from "@root/components/post/PostLayout";
 import {
-  getContentPosts,
   getPostMetadata,
+  getPostPaths,
   getPostSource,
 } from "@root/lib/posts";
 import remarkPostLayout from "@root/lib/remark-post-layout";
@@ -20,9 +21,7 @@ interface PostPageProps {
 type PostPageParams = { country: string; slug: string };
 
 export const getStaticPaths: GetStaticPaths<PostPageParams> = () => ({
-  paths: getContentPosts().map((post) => ({
-    params: { country: post.country, slug: post.id },
-  })),
+  paths: getPostPaths().map((params) => ({ params })),
   fallback: false,
 });
 
@@ -35,7 +34,14 @@ export const getStaticProps: GetStaticProps<
     source: getPostSource(country, slug),
     options: {
       parseFrontmatter: true,
-      mdxOptions: { remarkPlugins: [remarkBreaks, remarkPostLayout] },
+      mdxOptions: {
+        remarkPlugins: [
+          // A single ~ is common in the text (「3~4 天」), so only ~~ strikes out.
+          [remarkGfm, { singleTilde: false }],
+          remarkBreaks,
+          remarkPostLayout,
+        ],
+      },
     },
   });
   if ("error" in result) throw result.error;

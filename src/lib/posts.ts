@@ -2,12 +2,9 @@ import fs from "fs";
 import path from "path";
 import { getFrontmatter } from "next-mdx-remote-client/utils";
 import { COUNTRY_META } from "@root/assets/country-meta";
-import { POST_TYPE_LABELS, type PostType } from "@root/assets/category-tree";
-import {
-  metadata as legacyMetadata,
-  type PostMetadata,
-} from "@root/assets/post-metadata";
+import { POST_TYPE_LABELS } from "@root/assets/category-tree";
 import { CLOUDINARY_BASE } from "@root/constants/cloudinary";
+import type { PostMetadata, PostType } from "@root/types/post";
 
 // Build-time only: import this from getStaticProps / getStaticPaths.
 
@@ -15,7 +12,10 @@ const CONTENT_DIR = path.join(process.cwd(), "content");
 
 const REQUIRED_FIELDS = ["title", "description", "cover", "date", "type"] as const;
 
-type Frontmatter = Record<(typeof REQUIRED_FIELDS)[number], string>;
+type Frontmatter = Record<(typeof REQUIRED_FIELDS)[number], string> & {
+  /** Keeps the article off the list; its page still opens by URL. */
+  draft?: boolean;
+};
 
 function postPath(country: string, id: string): string {
   return path.join(CONTENT_DIR, country, `${id}.mdx`);
@@ -25,7 +25,11 @@ export function getPostSource(country: string, id: string): string {
   return fs.readFileSync(postPath(country, id), "utf8");
 }
 
-export function getPostMetadata(country: string, id: string): PostMetadata {
+/** Reads and checks the details at the top of an article. */
+function readPost(
+  country: string,
+  id: string
+): { post: PostMetadata; draft: boolean } {
   const file = path.relative(process.cwd(), postPath(country, id));
   const { frontmatter } = getFrontmatter<Partial<Frontmatter>>(
     getPostSource(country, id)
@@ -51,17 +55,25 @@ export function getPostMetadata(country: string, id: string): PostMetadata {
   }
 
   return {
-    id,
-    title,
-    description,
-    thumbnailUrl: `${CLOUDINARY_BASE}/${cover}`,
-    createdAt: date,
-    postType: type as PostType,
-    country,
+    draft: frontmatter.draft === true,
+    post: {
+      id,
+      title,
+      description,
+      thumbnailUrl: `${CLOUDINARY_BASE}/${cover}`,
+      createdAt: date,
+      postType: type as PostType,
+      country,
+    },
   };
 }
 
-export function getContentPosts(): PostMetadata[] {
+export function getPostMetadata(country: string, id: string): PostMetadata {
+  return readPost(country, id).post;
+}
+
+/** Every article that has a page, drafts included. */
+export function getPostPaths(): { country: string; slug: string }[] {
   return fs
     .readdirSync(CONTENT_DIR, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
@@ -69,26 +81,18 @@ export function getContentPosts(): PostMetadata[] {
       fs
         .readdirSync(path.join(CONTENT_DIR, country))
         .filter((file) => file.endsWith(".mdx"))
-        .map((file) => getPostMetadata(country, file.slice(0, -".mdx".length)))
+        .map((file) => ({ country, slug: file.slice(0, -".mdx".length) }))
     );
 }
 
-/**
- * Every listed post, in "Recent Posts" order.
- *
- * While articles are being moved to content/, post-metadata.ts still holds the
- * ones not moved yet and the order of the list. A moved article keeps its
- * place there but takes its data from its own file; a new one goes on top.
- */
+/** The articles on the list, newest first. */
 export function getAllPosts(): PostMetadata[] {
-  const moved = new Map(getContentPosts().map((post) => [post.id, post]));
-  const listed = legacyMetadata.map((post) => {
-    const own = moved.get(post.id);
-    moved.delete(post.id);
-    return own ?? post;
-  });
-  const added = [...moved.values()].sort((a, b) =>
-    b.createdAt.localeCompare(a.createdAt)
-  );
-  return [...added, ...listed];
+  return getPostPaths()
+    .map(({ country, slug }) => readPost(country, slug))
+    .filter(({ draft }) => !draft)
+    .map(({ post }) => post)
+    .sort(
+      (a, b) =>
+        b.createdAt.localeCompare(a.createdAt) || b.id.localeCompare(a.id)
+    );
 }

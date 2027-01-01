@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import Head from "next/head";
-import type { PostMetadata } from "@root/assets/post-metadata";
+import type { PostMetadata } from "@root/types/post";
 import CreatedDate from "@root/components/typography/LastUpdate";
 import Title from "@root/components/typography/Title";
 import { SITE_NAME, SITE_URL } from "@root/constants/site";

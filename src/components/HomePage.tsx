@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo } from "react";
 import SimpleNavbar from "./Header";
 import BlogPost from "@root/components/Post";
-import type { PostMetadata } from "@root/assets/post-metadata";
+import type { PostMetadata } from "@root/types/post";
 import { useRouter } from "next/router";
 import Link from "next/link";
 import PostSortDropdown from "@root/components/PostSortDropdown";
@@ -49,7 +49,7 @@ const HomePage = ({ posts }: { posts: PostMetadata[] }) => {
 
   const filteredAndSorted = useMemo(() => {
     const filtered = filterPosts(posts, categoryFilter);
-    return sortPosts(filtered, sort, posts);
+    return sortPosts(filtered, sort);
   }, [posts, categoryFilter, sort]);
 
   const totalPages = Math.max(

@@ -1,4 +1,4 @@
-import { PostMetadata } from "@root/assets/post-metadata";
+import type { PostMetadata, PostType } from "@root/types/post";
 import {
   CONTINENT_LABELS,
   CONTINENT_ORDER,
@@ -6,8 +6,6 @@ import {
   ContinentId,
   formatCountryLabel,
 } from "@root/assets/country-meta";
-
-export type PostType = "deep-observation" | "travel-diary";
 
 export const POST_TYPE_LABELS: Record<PostType, string> = {
   "deep-observation": "深度觀察",

@@ -5,7 +5,7 @@ import {
   CategoryTreeNode,
   nodeMatchesFilter,
 } from "@root/assets/category-tree";
-import { PostMetadata } from "@root/assets/post-metadata";
+import { PostMetadata } from "@root/types/post";
 
 interface CategoryTreeProps {
   posts: PostMetadata[];

@@ -1,4 +1,4 @@
-import { PostMetadata } from "@root/assets/post-metadata";
+import { PostMetadata } from "@root/types/post";
 import { CategoryFilter } from "@root/assets/category-tree";
 import { getContinentForCountry } from "@root/assets/country-meta";
 
@@ -32,15 +32,9 @@ export function filterPosts(
 
 export function sortPosts(
   posts: PostMetadata[],
-  sort: SortMode,
-  originalOrder: PostMetadata[]
+  sort: SortMode
 ): PostMetadata[] {
-  if (sort === "recent") {
-    const orderIndex = new Map(originalOrder.map((p, i) => [p.id, i]));
-    return [...posts].sort(
-      (a, b) => (orderIndex.get(a.id) ?? 0) - (orderIndex.get(b.id) ?? 0)
-    );
-  }
+  if (sort === "recent") return posts; // getAllPosts() order
 
   const sorted = [...posts].sort(
     (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()

@@ -1,4 +1,4 @@
-import { PostMetadata } from "@root/assets/post-metadata";
+import { PostMetadata } from "@root/types/post";
 import Link from "next/link";
 import React from "react";
 import Image from "next/image";

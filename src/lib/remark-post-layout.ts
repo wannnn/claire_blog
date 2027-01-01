@@ -71,6 +71,12 @@ export default function remarkPostLayout() {
       else sections[sections.length - 1].push(packGroup(unwrap(node)));
     }
 
+    // The photo an article opens with is on screen at once, so load it first.
+    const opening = sections.find((children) => children.length > 0)?.[0];
+    if (opening?.type === "image") {
+      opening.data = { ...opening.data, hProperties: { fetchPriority: "high" } };
+    }
+
     tree.children = sections
       .filter((children) => children.length > 0)
       .map(

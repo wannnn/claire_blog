@@ -95,7 +95,9 @@ export const mdxComponents: MDXComponents = {
     </td>
   ),
   // ![](photo)
-  img: ({ src }) => <Photo url={photoUrl(String(src))} />,
+  img: ({ src, fetchPriority }) => (
+    <Photo url={photoUrl(String(src))} priority={fetchPriority === "high"} />
+  ),
   ImageTextRow: ({ imageUrl, text }: { imageUrl: string; text: string }) => (
     <MediaTextRow media={<Photo url={photoUrl(imageUrl)} />} text={text} />
   ),
